@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Protected Menu</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 400px;
+            text-align: center;
+        }
+        input, button {
+            margin: 10px 0;
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .hidden {
+            display: none;
+        }
+        .output {
+            margin-top: 20px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Password Screen -->
+        <div id="password-screen">
+            <h2>Enter the Password</h2>
+            <input type="password" id="password" placeholder="Enter password">
+            <button onclick="checkPassword()">Submit</button>
+            <div id="password-message"></div>
+        </div>
+
+        <!-- Menu Screen -->
+        <div id="menu-screen" class="hidden">
+            <h2>NOTE :-</h2>
+            <p>Press 1 = Calculating multiplication table</p>
+            <p>Press 2 = Calculate floating point numbers as a radius of circle</p>
+            <p>Press 3 = To solve question</p>
+            <input type="number" id="choice" placeholder="Choose (1, 2, 3)">
+            <button onclick="handleChoice()">Submit</button>
+            <div id="menu-message"></div>
+        </div>
+
+        <!-- Multiplication Table Screen -->
+        <div id="table-screen" class="hidden">
+            <h2>Multiplication Table</h2>
+            <input type="number" id="num" placeholder="Enter a number">
+            <button onclick="generateTable()">Generate</button>
+            <div id="table-output" class="output"></div>
+            <button onclick="backToMenu()">Back to Menu</button>
+        </div>
+
+        <!-- Circle Area Screen -->
+        <div id="circle-screen" class="hidden">
+            <h2>Circle Area</h2>
+            <input type="number" step="0.01" id="radius" placeholder="Enter radius">
+            <button onclick="calculateArea()">Calculate</button>
+            <div id="area-output" class="output"></div>
+            <button onclick="backToMenu()">Back to Menu</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <h2>Choose the correct answer!</h2>
+            <p>10 - 1 = ?</p>
+            <p>Answers are: (5, 9, 2, 7)</p>
+            <input type="number" id="answer" placeholder="Enter your answer">
+            <button onclick="checkAnswer()">Submit</button>
+            <div id="quiz-output" class="output"></div>
+            <button onclick="backToMenu()" class="hidden" id="quiz-back">Back to Menu</button>
+        </div>
+
+        <!-- Restart Screen -->
+        <div id="restart-screen" class="hidden">
+            <h2>NOTE :-</h2>
+            <p>PRESS Y FOR YES</p>
+            <p>PRESS N FOR NO</p>
+            <input type="text" id="restart" placeholder="Do you want to restart? (Y/N)" maxlength="1">
+            <button onclick="handleRestart()">Submit</button>
+        </div>
+
+        <!-- Thank You Screen -->
+        <div id="thank-you-screen" class="hidden">
+            <h2>THANK YOU FOR VISIT US</h2>
+        </div>
+    </div>
+
+    <script>
+        function showScreen(screenId) {
+            document.querySelectorAll('.container > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function checkPassword() {
+            const password = document.getElementById('password').value;
+            const message = document.getElementById('password-message');
+            if (password == '1234') {
+                message.textContent = 'Access granted';
+                setTimeout(() => showScreen('menu-screen'), 1000);
+            } else {
+                message.textContent = 'Access denied';
+            }
+        }
+
+        function handleChoice() {
+            const choice = document.getElementById('choice').value;
+            const message = document.getElementById('menu-message');
+            if (choice == 1) {
+                showScreen('table-screen');
+            } else if (choice == 2) {
+                showScreen('circle-screen');
+            } else if (choice == 3) {
+                showScreen('quiz-screen');
+            } else {
+                message.textContent = 'WRONG INPUT! PRESS FROM CHOICES';
+            }
+        }
+
+        function generateTable() {
+            const num = parseInt(document.getElementById('num').value);
+            const output = document.getElementById('table-output');
+            output.innerHTML = `Multiplication table of ${num} is:<br>`;
+            for (let i = 1; i <= 12; i++) {
+                output.innerHTML += `${num} * ${i} = ${num * i}<br>`;
+            }
+            setTimeout(() => showScreen('restart-screen'), 2000);
+        }
+
+        function calculateArea() {
+            const r = parseFloat(document.getElementById('radius').value);
+            const pi = 3.14159;
+            const area = pi * r * r;
+            const output = document.getElementById('area-output');
+            output.textContent = `The result is = ${area}`;
+            setTimeout(() => showScreen('restart-screen'), 2000);
+        }
+
+        function checkAnswer() {
+            const answer = parseInt(document.getElementById('answer').value);
+            const output = document.getElementById('quiz-output');
+            if (answer == 9) {
+                output.textContent = 'Amazing! You are clever jackass.';
+                document.getElementById('quiz-back').classList.remove('hidden');
+                setTimeout(() => showScreen('restart-screen'), 2000);
+            } else if (answer == 5) {
+                output.textContent = 'Sorry, it is wrong answer buddy.';
+            } else if (answer == 2) {
+                output.textContent = 'How you use your brain?';
+            } else if (answer == 7) {
+                output.textContent = 'You were so close, think better!';
+            } else {
+                output.textContent = 'Where did you even get that number, from your ass motherfucker!';
+            }
+        }
+
+        function backToMenu() {
+            showScreen('menu-screen');
+        }
+
+        function handleRestart() {
+            const restart = document.getElementById('restart').value.toUpperCase();
+            if (restart == 'Y') {
+                showScreen('menu-screen');
+            } else if (restart == 'N') {
+                showScreen('thank-you-screen');
+            }
+        }
+    </script>
+</body>
+</html>
